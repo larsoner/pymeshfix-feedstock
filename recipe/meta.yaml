@@ -14,9 +14,9 @@ source:
 
 build:
   number: 0
-  python_version_independent: true  # [is_abi3]
+  python_version_independent: true  # [is_abi3 and py>=311]
   script: {{ PYTHON }} -m pip install . -vv
-  skip: true  # [is_abi3 and not is_python_min]
+  skip: true  # [is_abi3 and py>311]
 
 requirements:
   build:
@@ -46,8 +46,8 @@ test:
     - pymeshfix
   commands:
     - pip check  # [not win]
-    - abi3audit $SP_DIR/_meshfix.abi3.so -s -v --assume-minimum-abi3 {{ python_min }}  # [unix and is_abi3]
-    - abi3audit %SP_DIR%/_meshfix.pyd -s -v --assume-minimum-abi3 {{ python_min }}     # [win and is_abi3]
+    - abi3audit $SP_DIR/_meshfix.abi3.so -s -v --assume-minimum-abi3 3.11  # [unix and is_abi3]
+    - abi3audit %SP_DIR%/_meshfix.pyd -s -v --assume-minimum-abi3 3.11     # [win and is_abi3]
 
 about:
   home: https://github.com/pyvista/pymeshfix
