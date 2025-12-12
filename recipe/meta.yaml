@@ -13,9 +13,10 @@ source:
     - force_cython.patch
 
 build:
-  number: 2
+  number: 0
+  python_version_independent: true  # [is_abi3]
   script: {{ PYTHON }} -m pip install . -vv
-  skip: true  # [py<39]
+  skip: true  # [is_abi3 and not is_python_min]
 
 requirements:
   build:
@@ -26,6 +27,7 @@ requirements:
     - cross-python_{{ target_platform }}    # [build_platform != target_platform]
     - numpy                                 # [build_platform != target_platform]
   host:
+    - python-abi3  # [is_abi3]
     - cython >=0.29.32
     - numpy
     - pip
@@ -37,12 +39,15 @@ requirements:
     - pyvista >=0.23.0
 
 test:
+  requires:
+    - pip        # [not win]
+    - abi3audit  # [is_abi3]
   imports:
     - pymeshfix
   commands:
-    - pip check  # [(py!=312 and py!=311) or not win]
-  requires:
-    - pip        # [(py!=312 and py!=311) or not win]
+    - pip check  # [not win]
+    - abi3audit $SP_DIR/_meshfix.abi3.so -s -v --assume-minimum-abi3 {{ python_min }}  # [unix and is_abi3]
+    - abi3audit %SP_DIR%/_meshfix.pyd -s -v --assume-minimum-abi3 {{ python_min }}     # [win and is_abi3]
 
 about:
   home: https://github.com/pyvista/pymeshfix
